@@ -15,6 +15,9 @@
                ability:'Royal Shield: 4 seconds untouchable, even on water', cd:15}
   };
   const ORDER = ['Tesla','Berlioz','OMalley','Kableton'];
+  // Drawn size of each cat on the board, so all four look the same size: Berlioz's art is a long
+  // side view with a tall tail (small body for its height); Tesla's is an upright front view.
+  const DRAW = {Tesla:0.92, Berlioz:1.2, OMalley:1, Kableton:1};
   const imgs = {}; ORDER.forEach(k => { const i = new Image(); i.src = CATS[k].img; imgs[k] = i; });
   const W = 480, H = 640, COLS = 9, CW = W/COLS, RH = 53, GOAL = 1000;
   const DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -63,7 +66,7 @@
       const d = document.createElement('div');
       d.className = 'catpick' + (id === chosen ? ' sel' : '');
       d.onclick = () => { chosen = id; renderPicker(); };
-      const im = document.createElement('img'); im.src = CATS[id].img; im.alt = CATS[id].name;
+      const im = document.createElement('img'); im.src = CATS[id].img; im.alt = CATS[id].name; im.dataset.cat = id;
       im.style.cssText = 'height:120px;width:auto;max-width:100%;object-fit:contain;margin:0 auto;';
       const n = document.createElement('div'); n.className = 'n'; n.textContent = CATS[id].name;
       const a = document.createElement('div'); a.className = 'a'; a.textContent = CATS[id].ability;
@@ -290,7 +293,7 @@
       g.fillStyle = 'rgba(201,168,76,.15)'; g.fill(); }
     g.save();
     if(S.inv > 0 && Math.floor(performance.now()/90) % 2 === 0) g.globalAlpha = 0.35;
-    if(im.complete && im.naturalWidth){ const s = RH*1.05, w = s*im.naturalWidth/im.naturalHeight; g.drawImage(im, ccx - w/2, ccy - s/2 - 4, w, s); }
+    if(im.complete && im.naturalWidth){ const s = RH*1.05*(DRAW[chosen] || 1), w = s*im.naturalWidth/im.naturalHeight, foot = ccy + RH*1.05/2 - 4; g.drawImage(im, ccx - w/2, foot - s, w, s); }
     g.restore();
     if(S.pounce){ g.fillStyle = '#FFD700'; g.font = "900 12px 'Title Wave',serif"; g.textAlign = 'center'; g.fillText('POUNCE', ccx, rowY - 4 - lift); g.textAlign = 'left'; }
     if(S.freeze > 0){ g.fillStyle = 'rgba(120,170,255,.12)'; g.fillRect(0,0,W,H); g.fillStyle = '#FFD700'; g.font = "900 16px 'Title Wave',serif"; g.textAlign='center'; g.fillText('ROYAL DECREE  ' + S.freeze.toFixed(1), W/2, 26); g.textAlign='left'; }

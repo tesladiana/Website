@@ -127,6 +127,9 @@ function showPart(n){
 function showStoryList(){document.getElementById('story').scrollTop=0;if(window.Pager) Pager.go(document.getElementById('story'),0);}
 
 // MUSIC PLAYER
+// When the site runs inside its shell (assets/js/shell.js), songs play on the shell's single
+// <audio> element so they keep going while you move between pages; the cards here just mirror it.
+// Opened stand-alone (no shell), the page's own <audio> elements are used as before.
 const tracks = {
   baby:   { el: null, name: 'Baby Mine',           bar: 'bar-baby',   btn: 'btn-baby',   icon: 'icon-baby' },
   royal1: { el: null, name: 'Royal Proclamation',                bar: 'bar-royal1', btn: 'btn-royal1', icon: 'icon-royal1' },
@@ -140,18 +143,36 @@ const tracks = {
   royal9: { el: null, name: 'I Always Wanted A Brother', bar: 'bar-royal9', btn: 'btn-royal9', icon: 'icon-royal9' }
 };
 let currentTrack = null;
+function shellPlayer(){ try { return (window.LTD_SHELL && window.LTD_SHELL.player) || null; } catch(e){ return null; } }
+function siteGo(url){ const S = window.LTD_SHELL; if(S && S.nav) S.nav(new URL(url, location.href).href); else location.href = url; }
+function trackList(){
+  return Object.keys(tracks).map(id => {
+    const a = document.getElementById('audio-' + id); const src = a && (a.querySelector('source') || a);
+    return src && src.getAttribute('src') ? {id, name: tracks[id].name, src: new URL(src.getAttribute('src'), location.href).href} : null;
+  }).filter(Boolean);
+}
+function setCard(id, playing, frac){
+  const t = tracks[id]; if(!t) return;
+  const btn = document.getElementById(t.btn), icon = document.getElementById(t.icon), bar = document.getElementById(t.bar);
+  if(btn) btn.classList.toggle('playing', playing);
+  if(icon) icon.innerHTML = playing ? '&#9646;&#9646;' : '&#9654;';
+  if(bar && frac !== undefined) bar.style.width = (frac * 100) + '%';
+}
+// mirror the shell player on this page's cards (Music page only)
+(function(){
+  const P = shellPlayer(); if(!P || !document.getElementById('btn-baby')) return;
+  const list = trackList(); P.setList(list);
+  let shown = null;
+  const off = P.subscribe(s => {
+    if(shown && shown !== s.id) setCard(shown, false, 0);
+    if(s.id && tracks[s.id]) setCard(s.id, s.playing, s.duration ? s.time / s.duration : 0);
+    shown = s.id; currentTrack = s.playing ? s.id : null;
+  }, document);
+  window.addEventListener('pagehide', off);
+})();
 
 function initAudio() {
-  tracks.baby.el   = document.getElementById('audio-baby');
-  tracks.royal1.el = document.getElementById('audio-royal1');
-  tracks.royal2.el = document.getElementById('audio-royal2');
-  tracks.royal3.el = document.getElementById('audio-royal3');
-  tracks.royal4.el = document.getElementById('audio-royal4');
-  tracks.royal5.el = document.getElementById('audio-royal5');
-  tracks.royal6.el = document.getElementById('audio-royal6');
-  tracks.royal7.el = document.getElementById('audio-royal7');
-  tracks.royal8.el = document.getElementById('audio-royal8');
-  tracks.royal9.el = document.getElementById('audio-royal9');
+  Object.keys(tracks).forEach(id => { tracks[id].el = document.getElementById('audio-' + id); });
   Object.values(tracks).forEach(t => {
     if(t.el) {
       t.el.addEventListener('timeupdate', () => {
@@ -164,6 +185,8 @@ function initAudio() {
 }
 
 function toggleTrack(id) { pauseEntrance();
+  const P = shellPlayer();
+  if(P){ P.toggleTrack(id, trackList()); return; }
   if(!tracks.baby.el) initAudio();
   const t = tracks[id];
   if(currentTrack && currentTrack !== id) stopAll();
@@ -185,6 +208,8 @@ function toggleTrack(id) { pauseEntrance();
 }
 
 function stopAll() {
+  const P = shellPlayer();
+  if(P){ P.pause(); return; }
   if(!tracks.baby.el) return;
   Object.keys(tracks).forEach(id => {
     const t = tracks[id];
@@ -214,7 +239,7 @@ function toggleNarr(n){ pauseEntrance();
   coin.classList.add('playing');
 }
 // ===== REVELS =====
-function playEntrance(){ const en = document.getElementById('audio-royal2'); if(!en) return; en.volume = 0.02; en.play().catch(() => {}); }
+function playEntrance(){ const en = document.getElementById('audio-royal2'); if(!en) return; const P = shellPlayer(); if(P && P.state().active) return; en.volume = 0.02; en.play().catch(() => {}); }
 function pauseEntrance(){ const en = document.getElementById('audio-royal2'); if(en && en.volume < 1){ en.pause(); en.volume = 1; } }
 
 // ===== PHONE PAGER =====

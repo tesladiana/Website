@@ -245,3 +245,4 @@ audio{display:none;}
   #story-back-btn{z-index:100;bottom:auto;top:calc(env(safe-area-inset-top,0px) + 1.65rem);right:1rem;font-size:.75rem;padding:.4rem .7rem;}
   #now-playing{z-index:100 !important;bottom:auto !important;left:auto !important;right:1rem;top:calc(env(safe-area-inset-top,0px) + 1.65rem);}
 }
+html.in-shell #now-playing{display:none !important;}

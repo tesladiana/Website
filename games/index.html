@@ -5,6 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <title>Revels · Lady Tesla Diana</title>
+<script src="../assets/js/shell.js"></script>
 <link href="../assets/media/4762afa1d3.png" rel="icon" type="image/png"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&amp;family=Cinzel:wght@400;700;900&amp;family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
 <link href="../assets/css/style.css" rel="stylesheet"/>
@@ -151,7 +152,7 @@
 function sync(){page.classList.toggle('pg-compact',R.getElementById('menu').classList.contains('hidden'));if(window.Pager)Pager.go(page,0);}
 ['showTrivia','showJumpy','showCrossy','backToMenu','startLevel','jumpyStart','crossyStart','showJumpySelect','nextQuestion','jumpyEnd','crossyQuit'].forEach(function(n){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var r=f.apply(this,arguments);sync();return r;};});
 sync();})();
-var _goBack=goBack;goBack=function(){if(currentPage==='games'&&window.backToMenu)backToMenu();if(currentPage)return _goBack();location.href='../index.html';};
+var _goBack=goBack;goBack=function(){if(currentPage==='games'&&window.backToMenu)backToMenu();if(currentPage)return _goBack();siteGo('../index.html');};
 </script>
 </body>
 </html>

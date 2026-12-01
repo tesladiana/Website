@@ -5,6 +5,7 @@
 <meta charset="utf-8"/>
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <title>Melodies · Lady Tesla Diana</title>
+<script src="../assets/js/shell.js"></script>
 <link href="../assets/media/4762afa1d3.png" rel="icon" type="image/png"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&amp;family=Cinzel:wght@400;700;900&amp;family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
 <link href="../assets/css/style.css" rel="stylesheet"/>
@@ -165,7 +166,7 @@
 // open this section directly (originally reached via the menu)
 (function(){var p=document.getElementById('music');p.classList.add('visible');currentPage='music';document.getElementById('backBtn').classList.add('show');})();
 // back from the menu returns to the home page hero
-var _goBack=goBack;goBack=function(){if(currentPage)return _goBack();location.href='../index.html';};
+var _goBack=goBack;goBack=function(){if(currentPage)return _goBack();siteGo('../index.html');};
 </script>
 </body>
 </html>
