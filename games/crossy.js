@@ -58,7 +58,7 @@
 
   // ---------- screens ----------
   function stop(){ if(S) S.running = false; if(raf) cancelAnimationFrame(raf); raf = 0; }
-  function show(id){ ['c-select','c-play','c-end'].forEach(k => $(k).classList.toggle('hidden', k !== id)); }
+  function show(id){ ['c-story','c-select','c-play','c-end'].forEach(k => $(k).classList.toggle('hidden', k !== id)); }
   const startBtn = () => R.querySelector('#c-select button[onclick="crossyStart()"]');
   function renderPicker(){
     const box = $('c-cats'); box.innerHTML = '';
@@ -78,7 +78,11 @@
   function showCrossy(){
     stop(); _back();
     $('menu').classList.add('hidden'); $('crossy-view').classList.remove('hidden');
-    chosen = null; show('c-select'); renderPicker();
+    chosen = null; show('c-story'); renderPicker();
+  }
+  function showCrossySelect(){
+    stop(); $('menu').classList.add('hidden'); $('crossy-view').classList.remove('hidden');
+    show('c-select'); renderPicker();
   }
   function crossyQuit(){ window.backToMenu(); }
 
@@ -320,6 +324,6 @@
   const _back = window.backToMenu;
   window.backToMenu = function(){ stop(); _back(); };
   const _rv = window.rvStop; window.rvStop = function(){ stop(); if(_rv) _rv(); };
-  Object.assign(window, {showCrossy, crossyStart, crossyMove, crossyPower, crossyQuit});
+  Object.assign(window, {showCrossy, showCrossySelect, crossyStart, crossyMove, crossyPower, crossyQuit});
   window._crossyState = () => S;   // test hook
 })();

@@ -57,12 +57,18 @@
 <div class="hidden" id="trivia-levels">
 <p class="sub">Choose your examination</p>
 <div class="menu">
-<button class="btn" onclick="startLevel('first')">First Grade · 10 Questions</button>
-<button class="btn" onclick="startLevel('fourth')">Fourth Grade · 10 Questions</button>
-<button class="btn" onclick="startLevel('eighth')">Eighth Grade · 5 Seconds Each</button>
-<button class="btn" onclick="startLevel('tenth')">The Sovereign's Trial · 4 Seconds Each</button>
+<button class="btn" onclick="showLevelStory('first')">First Grade · 10 Questions</button>
+<button class="btn" onclick="showLevelStory('fourth')">Fourth Grade · 10 Questions</button>
+<button class="btn" onclick="showLevelStory('eighth')">Eighth Grade · 5 Seconds Each</button>
+<button class="btn" onclick="showLevelStory('tenth')">The Sovereign's Trial · 4 Seconds Each</button>
 </div>
 <button class="btn ghost" onclick="backToMenu()">All Games</button>
+</div>
+<!-- TRIVIA STORY -->
+<div class="card hidden story" id="trivia-story">
+<p class="story-title" id="ts-title"></p>
+<div class="story-text" id="ts-text"></div>
+<button class="btn" onclick="beginLevel()">Begin</button>
 </div>
 <!-- TRIVIA QUIZ -->
 <div class="card hidden" id="trivia-card">
@@ -84,6 +90,11 @@
 </div>
 <!-- JUMPY CAT -->
 <div class="hidden" id="jumpy-view">
+<div class="hidden story" id="j-story">
+<p class="story-title">Jumpy Kitty</p>
+<div class="story-text"><p>In the dead of night, the Sovereign, Lady Tesla, found her royal food bowl EMPTY. The kingdom gasped.</p><p>Brave cat, fly between the palace columns and catch her dinner invitation before the mice eat it!</p></div>
+<button class="btn" onclick="showJumpySelect()">Choose Your Cat</button>
+</div>
 <div id="j-select">
 <p class="sub">Choose your cat for Jumpy Kitty</p>
 <div class="cats" id="j-cats"></div>
@@ -109,6 +120,11 @@
 </div>
 </div>
 <div class="hidden" id="crossy-view">
+<div class="hidden story" id="c-story">
+<p class="story-title">Crossy Cat</p>
+<div class="story-text"><p>Disaster! During her most dramatic nap, the Sovereign, Lady Tesla, knocked her golden toy off the table, and it bounced to the royal water.</p><p>Dodge carriages and yappy corgis, leap the lily pads, and let legends sing of your heroic zoomies!</p></div>
+<button class="btn" onclick="showCrossySelect()">Choose Your Cat</button>
+</div>
 <div id="c-select">
 <p class="sub">Choose your cat for Crossy Cat</p>
 <div class="cats" id="c-cats"></div>
@@ -150,7 +166,7 @@
 // phones: hide the big title while a game screen is open so the game fits, and start each screen on page 1
 (function(){var page=document.getElementById('games'),R=document.getElementById('rv-host').shadowRoot;
 function sync(){page.classList.toggle('pg-compact',R.getElementById('menu').classList.contains('hidden'));if(window.Pager)Pager.go(page,0);}
-['showTrivia','showJumpy','showCrossy','backToMenu','startLevel','jumpyStart','crossyStart','showJumpySelect','nextQuestion','jumpyEnd','crossyQuit'].forEach(function(n){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var r=f.apply(this,arguments);sync();return r;};});
+['showTrivia','showJumpy','showCrossy','backToMenu','startLevel','jumpyStart','crossyStart','showJumpySelect','showCrossySelect','beginLevel','nextQuestion','jumpyEnd','crossyQuit'].forEach(function(n){var f=window[n];if(typeof f!=='function')return;window[n]=function(){var r=f.apply(this,arguments);sync();return r;};});
 sync();})();
 var _goBack=goBack;goBack=function(){if(currentPage==='games'&&window.backToMenu)backToMenu();if(currentPage)return _goBack();siteGo('../index.html');};
 </script>
