@@ -9,6 +9,43 @@
 <link href="../assets/media/4762afa1d3.png" rel="icon" type="image/png"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&amp;family=Cinzel:wght@400;700;900&amp;family=Cormorant+Garamond:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap" rel="stylesheet"/>
 <link href="../assets/css/style.css" rel="stylesheet"/>
+<style>
+/* Gallery menu: six name-only buttons styled like the Lineage buttons. One pet's pictures at a time. */
+#gallery .gallery-menu{width:100%;display:flex;flex-direction:column;align-items:center;}
+#gallery .gallery-menu-sub{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:clamp(1.1rem,2.5vw,1.7rem);color:rgba(255,255,255,0.55);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:2rem;}
+#gallery .gallery-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:420px;}
+#gallery .gallery-pick{cursor:pointer;border:1px solid rgba(201,168,76,.45);background:rgba(201,168,76,.03);color:#C9A84C;padding:1.6rem .6rem;min-height:7rem;
+  display:flex;align-items:center;justify-content:center;font-family:'Cinzel',Georgia,serif;transition:border-color .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent;}
+#gallery .gallery-pick .n{font-family:'Cinzel',Georgia,serif;font-weight:900;color:#FFCC00;font-size:clamp(1.25rem,2.6vw,1.9rem);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 20px rgba(255,200,0,.3);}
+#gallery .gallery-pick:active{border-color:#FFD700;box-shadow:0 0 14px rgba(255,215,0,.45);}
+@media (hover:hover){#gallery .gallery-pick:hover{border-color:#FFD700;transform:translateY(-3px);box-shadow:0 0 14px rgba(255,215,0,.35);}}
+#gallery .gallery-pet{display:none;width:100%;flex-direction:column;align-items:center;}
+#gallery[data-pet="tessie"] .gallery-pet[data-pet="tessie"],
+#gallery[data-pet="omalley"] .gallery-pet[data-pet="omalley"],
+#gallery[data-pet="berlioz"] .gallery-pet[data-pet="berlioz"],
+#gallery[data-pet="kableton"] .gallery-pet[data-pet="kableton"],
+#gallery[data-pet="max"] .gallery-pet[data-pet="max"],
+#gallery[data-pet="toby"] .gallery-pet[data-pet="toby"]{display:flex;}
+#gallery[data-pet] .gallery-menu{display:none;}
+#gallery .gallery-pet-name{font-family:'Cinzel',Georgia,serif;font-weight:900;color:#FFCC00;font-size:clamp(1.6rem,4vw,2.6rem);letter-spacing:.15em;text-transform:uppercase;margin-bottom:1.6rem;text-shadow:0 0 20px rgba(255,200,0,.3);}
+#gallery .gallery-back{margin:.6rem auto 2rem;font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:1rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;
+  background:transparent;color:rgba(255,200,0,.8);border:1px solid rgba(255,200,0,.35);padding:.6rem 1.4rem;break-inside:avoid;-webkit-tap-highlight-color:transparent;}
+#gallery .gallery-back:active{color:#FFCC00;border-color:#FFCC00;}
+@media (hover:hover){#gallery .gallery-back:hover{color:#FFCC00;border-color:#FFCC00;}}
+@media (max-width:700px){
+  #gallery .gallery-menu-sub{margin-bottom:1.2rem !important;font-size:1.05rem;}
+  #gallery .gallery-picks{gap:12px;max-width:360px;}
+  #gallery .gallery-pick{min-height:6rem;padding:1rem .4rem;}
+  #gallery .gallery-pick .n{font-size:1.35rem;}
+  #gallery .gallery-pet-name{font-size:1.5rem;margin-bottom:.8rem;}
+  #gallery .gallery-back{margin:.4rem auto .6rem;}
+  .pg-flow .gallery-pet .gallery-back{break-inside:avoid;}
+}
+@media (max-width:700px) and (max-height:620px){
+  #gallery .gallery-pick{min-height:4.4rem;padding:.5rem .4rem;}
+  #gallery .gallery-picks{gap:9px;}
+}
+</style>
 </head>
 <body>
 <canvas id="petal-canvas"></canvas>
@@ -33,22 +70,20 @@
 <!-- GALLERY -->
 <div class="inner-page" id="gallery">
 <h2 class="page-title">Gallery</h2>
+<div class="gallery-menu" id="galleryMenu">
+<p class="gallery-menu-sub">Choose a pet to see its pictures</p>
+<div class="gallery-picks">
+<button type="button" class="gallery-pick" data-pet="tessie" onclick="showGalleryPet('tessie')"><span class="n">Tesla</span></button>
+<button type="button" class="gallery-pick" data-pet="omalley" onclick="showGalleryPet('omalley')"><span class="n">O'Malley</span></button>
+<button type="button" class="gallery-pick" data-pet="berlioz" onclick="showGalleryPet('berlioz')"><span class="n">Berlioz</span></button>
+<button type="button" class="gallery-pick" data-pet="kableton" onclick="showGalleryPet('kableton')"><span class="n">Kableton</span></button>
+<button type="button" class="gallery-pick" data-pet="max" onclick="showGalleryPet('max')"><span class="n">Max</span></button>
+<button type="button" class="gallery-pick" data-pet="toby" onclick="showGalleryPet('toby')"><span class="n">Toby</span></button>
+</div>
+</div>
+<div class="gallery-pet" data-pet="tessie">
+<p class="gallery-pet-name">Tessie</p>
 <div class="gallery-grid">
-<div class="gallery-card" onclick="openLightbox(this)">
-<img alt="Toby" src="media/toby.jpg"/>
-<div class="gallery-card-caption">Toby Mac</div>
-<div class="gallery-card-sub">The enormous heart</div>
-</div>
-<div class="gallery-card" onclick="openLightbox(this)">
-<img alt="Berlioz and O'Malley" src="media/f055105edb.jpg"/>
-<div class="gallery-card-caption">Berlioz &amp; O'Malley</div>
-<div class="gallery-card-sub">Brothers in the sun</div>
-</div>
-<div class="gallery-card" onclick="openLightbox(this)">
-<img alt="Berlioz and O'Malley" src="media/75999b1f3e.jpg"/>
-<div class="gallery-card-caption">Berlioz &amp; O'Malley</div>
-<div class="gallery-card-sub">Two brothers, one nap, zero distance between them</div>
-</div>
 <div class="gallery-card" onclick="openLightbox(this)">
 <img alt="Tesla Diana" src="media/5c5e17a22e.jpg"/>
 <div class="gallery-card-caption">Lady Tesla Diana</div>
@@ -70,14 +105,66 @@
 <div class="gallery-card-sub">Tessie drinks from the faucet. She does not ask permission.</div>
 </div>
 <div class="gallery-card" onclick="openLightbox(this)">
-<img alt="Tesla lounging" src="media/8a1d0cde60.jpg"/>
-<div class="gallery-card-caption">Kableton — The Lord</div>
-<div class="gallery-card-sub">Intelligent, insufferable, and entirely too pleased with himself</div>
+<img alt="Lady Tesla Diana on the kitchen counter" src="media/tesla-kitchen-counter.jpg"/>
+<div class="gallery-card-caption">Lady Tesla Diana</div>
+<div class="gallery-card-sub">The Lady holds court from the kitchen counter</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Lady Tesla Diana" src="media/tesla-chin-scratch.jpg"/>
+<div class="gallery-card-caption">Lady Tesla Diana</div>
+<div class="gallery-card-sub">The Lady accepts a chin scratch — a privilege, not a right</div>
+</div>
+</div>
+<button type="button" class="gallery-back" onclick="showGalleryMenu()">&#8249; All Pets</button>
+</div>
+<div class="gallery-pet" data-pet="omalley">
+<p class="gallery-pet-name">O'Malley</p>
+<div class="gallery-grid">
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Berlioz and O'Malley" src="media/f055105edb.jpg"/>
+<div class="gallery-card-caption">Berlioz &amp; O'Malley</div>
+<div class="gallery-card-sub">Brothers in the sun</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Berlioz and O'Malley" src="media/75999b1f3e.jpg"/>
+<div class="gallery-card-caption">Berlioz &amp; O'Malley</div>
+<div class="gallery-card-sub">Two brothers, one nap, zero distance between them</div>
 </div>
 <div class="gallery-card" onclick="openLightbox(this)">
 <img alt="O'Malley" src="media/741ef00b04.jpg"/>
 <div class="gallery-card-caption">O'Malley — The Jester</div>
 <div class="gallery-card-sub">The only one she allows near. The court's quiet soul.</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Berlioz, O'Malley and Kableton" src="media/berlioz-omalley-kableton-lap.jpg"/>
+<div class="gallery-card-caption">Berlioz, O'Malley &amp; Kableton</div>
+<div class="gallery-card-sub">Three brothers piled on one lap — a truce declared for the night</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Berlioz and O'Malley on a blanket" src="media/berlioz-omalley-blanket.jpg"/>
+<div class="gallery-card-caption">Berlioz &amp; O'Malley</div>
+<div class="gallery-card-sub">The Knight and the Jester, stretched out in royal ease</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="O'Malley asleep in a cat bed" src="media/omalley-cat-bed.jpg"/>
+<div class="gallery-card-caption">O'Malley</div>
+<div class="gallery-card-sub">The Jester, curled up and dreaming in his own little throne</div>
+</div>
+</div>
+<button type="button" class="gallery-back" onclick="showGalleryMenu()">&#8249; All Pets</button>
+</div>
+<div class="gallery-pet" data-pet="berlioz">
+<p class="gallery-pet-name">Berlioz</p>
+<div class="gallery-grid">
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Berlioz and O'Malley" src="media/f055105edb.jpg"/>
+<div class="gallery-card-caption">Berlioz &amp; O'Malley</div>
+<div class="gallery-card-sub">Brothers in the sun</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Berlioz and O'Malley" src="media/75999b1f3e.jpg"/>
+<div class="gallery-card-caption">Berlioz &amp; O'Malley</div>
+<div class="gallery-card-sub">Two brothers, one nap, zero distance between them</div>
 </div>
 <div class="gallery-card" onclick="openLightbox(this)">
 <img alt="Berlioz lounging" src="media/41f671dfbe.jpg"/>
@@ -90,24 +177,9 @@
 <div class="gallery-card-sub">The Lord and the Knight — a rare moment of stillness</div>
 </div>
 <div class="gallery-card" onclick="openLightbox(this)">
-<img alt="Toby Mac" src="media/toby-muddy-road.jpg"/>
-<div class="gallery-card-caption">Toby Mac</div>
-<div class="gallery-card-sub">Paws on the red-clay road, waiting for his people</div>
-</div>
-<div class="gallery-card" onclick="openLightbox(this)">
 <img alt="Berlioz, O'Malley and Kableton" src="media/berlioz-omalley-kableton-lap.jpg"/>
 <div class="gallery-card-caption">Berlioz, O'Malley &amp; Kableton</div>
 <div class="gallery-card-sub">Three brothers piled on one lap — a truce declared for the night</div>
-</div>
-<div class="gallery-card" onclick="openLightbox(this)">
-<img alt="Toby Mac in the car" src="media/toby-riding-shotgun.jpg"/>
-<div class="gallery-card-caption">Toby Mac</div>
-<div class="gallery-card-sub">Riding shotgun, ready to escort the royal procession</div>
-</div>
-<div class="gallery-card" onclick="openLightbox(this)">
-<img alt="Kableton in the sink" src="media/kableton-sink.jpg"/>
-<div class="gallery-card-caption">Kableton</div>
-<div class="gallery-card-sub">The Lord claims the basin as his throne</div>
 </div>
 <div class="gallery-card" onclick="openLightbox(this)">
 <img alt="Berlioz and O'Malley on a blanket" src="media/berlioz-omalley-blanket.jpg"/>
@@ -119,10 +191,78 @@
 <div class="gallery-card-caption">Berlioz</div>
 <div class="gallery-card-sub">The Knight keeps watch from his wicker seat</div>
 </div>
+</div>
+<button type="button" class="gallery-back" onclick="showGalleryMenu()">&#8249; All Pets</button>
+</div>
+<div class="gallery-pet" data-pet="kableton">
+<p class="gallery-pet-name">Kableton</p>
+<div class="gallery-grid">
 <div class="gallery-card" onclick="openLightbox(this)">
-<img alt="O'Malley asleep in a cat bed" src="media/omalley-cat-bed.jpg"/>
-<div class="gallery-card-caption">O'Malley</div>
-<div class="gallery-card-sub">The Jester, curled up and dreaming in his own little throne</div>
+<img alt="Tesla lounging" src="media/8a1d0cde60.jpg"/>
+<div class="gallery-card-caption">Kableton — The Lord</div>
+<div class="gallery-card-sub">Intelligent, insufferable, and entirely too pleased with himself</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Berlioz and Kableton" src="media/1cf4a7446d.jpg"/>
+<div class="gallery-card-caption">Kableton &amp; Berlioz</div>
+<div class="gallery-card-sub">The Lord and the Knight — a rare moment of stillness</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Berlioz, O'Malley and Kableton" src="media/berlioz-omalley-kableton-lap.jpg"/>
+<div class="gallery-card-caption">Berlioz, O'Malley &amp; Kableton</div>
+<div class="gallery-card-sub">Three brothers piled on one lap — a truce declared for the night</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Kableton in the sink" src="media/kableton-sink.jpg"/>
+<div class="gallery-card-caption">Kableton</div>
+<div class="gallery-card-sub">The Lord claims the basin as his throne</div>
+</div>
+</div>
+<button type="button" class="gallery-back" onclick="showGalleryMenu()">&#8249; All Pets</button>
+</div>
+<div class="gallery-pet" data-pet="max">
+<p class="gallery-pet-name">Max</p>
+<div class="gallery-grid">
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Maximus Aurelius" src="media/max-sunbeams.jpg"/>
+<div class="gallery-card-caption">Maximus Aurelius</div>
+<div class="gallery-card-sub">Seated before the sunbeams, keeping watch over the water</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Maximus Aurelius" src="media/max-under-porch.jpg"/>
+<div class="gallery-card-caption">Maximus Aurelius</div>
+<div class="gallery-card-sub">Sitting tall beneath the porch, ears to the sky</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Maximus Aurelius" src="media/max-stone-wall.jpg"/>
+<div class="gallery-card-caption">Maximus Aurelius</div>
+<div class="gallery-card-sub">Holding the high ground upon the stone wall</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Maximus Aurelius" src="media/max-work-truck.jpg"/>
+<div class="gallery-card-caption">Maximus Aurelius</div>
+<div class="gallery-card-sub">On duty in the work truck, ready for the road</div>
+</div>
+</div>
+<button type="button" class="gallery-back" onclick="showGalleryMenu()">&#8249; All Pets</button>
+</div>
+<div class="gallery-pet" data-pet="toby">
+<p class="gallery-pet-name">Toby</p>
+<div class="gallery-grid">
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Toby" src="media/toby.jpg"/>
+<div class="gallery-card-caption">Toby Mac</div>
+<div class="gallery-card-sub">The enormous heart</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Toby Mac" src="media/toby-muddy-road.jpg"/>
+<div class="gallery-card-caption">Toby Mac</div>
+<div class="gallery-card-sub">Paws on the red-clay road, waiting for his people</div>
+</div>
+<div class="gallery-card" onclick="openLightbox(this)">
+<img alt="Toby Mac in the car" src="media/toby-riding-shotgun.jpg"/>
+<div class="gallery-card-caption">Toby Mac</div>
+<div class="gallery-card-sub">Riding shotgun, ready to escort the royal procession</div>
 </div>
 <div class="gallery-card" onclick="openLightbox(this)">
 <img alt="Toby Mac asleep on his back" src="media/toby-belly-up.jpg"/>
@@ -130,10 +270,12 @@
 <div class="gallery-card-sub">Belly up, paws in the air — the enormous heart at rest</div>
 </div>
 <div class="gallery-card" onclick="openLightbox(this)">
-<img alt="Lady Tesla Diana on the kitchen counter" src="media/tesla-kitchen-counter.jpg"/>
-<div class="gallery-card-caption">Lady Tesla Diana</div>
-<div class="gallery-card-sub">The Lady holds court from the kitchen counter</div>
+<img alt="Toby Mac" src="media/toby-camo-hat.jpg"/>
+<div class="gallery-card-caption">Toby Mac</div>
+<div class="gallery-card-sub">Camo cap on, riding along with the family</div>
 </div>
+</div>
+<button type="button" class="gallery-back" onclick="showGalleryMenu()">&#8249; All Pets</button>
 </div>
 </div>
 <script src="../assets/js/main.js"></script>
@@ -142,6 +284,21 @@
 (function(){var p=document.getElementById('gallery');p.classList.add('visible');currentPage='gallery';document.getElementById('backBtn').classList.add('show');})();
 // back from the menu returns to the home page hero
 var _goBack=goBack;goBack=function(){if(currentPage)return _goBack();siteGo('../index.html');};
+</script>
+<script>
+// GALLERY: opens on six name buttons (Tessie, O'Malley, Berlioz, Kableton, Max, Toby); a button shows only that pet's pictures.
+// BACK (top-left) returns from a pet to the six buttons first, then leaves the Gallery.
+let galleryPet=null;
+function galleryResetPager(){ const g=document.getElementById('gallery'); g.scrollTop=0; if(window.Pager){ Pager.go(g,0); Pager.refresh(); } }
+function showGalleryPet(pet){ const g=document.getElementById('gallery');
+  if(!g.querySelector('.gallery-pet[data-pet="'+pet+'"]')) return showGalleryMenu();
+  galleryPet=pet; g.setAttribute('data-pet',pet); galleryResetPager(); }
+function showGalleryMenu(){ const g=document.getElementById('gallery');
+  galleryPet=null; g.removeAttribute('data-pet'); galleryResetPager(); }
+(function(){ const _gb=goBack; goBack=function(){
+  if(currentPage==='gallery' && galleryPet){ showGalleryMenu(); return; }
+  return _gb(); };
+})();
 </script>
 </body>
 </html>
