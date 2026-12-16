@@ -281,3 +281,34 @@ html.in-shell #now-playing{display:none !important;}
 }
 /* Lady Tesla's original legend items carry an inline 1rem; match the unified 1.2rem. */
 #lineage .lineage-first div[style*="font-size:1rem"] { font-size: 1.2rem !important; }
+
+/* Lineage menu: four name-only buttons (styled like the game cat pickers, no pictures). One cat's lineage at a time. */
+#lineage .lineage-menu{width:100%;display:flex;flex-direction:column;align-items:center;}
+#lineage .lineage-menu-sub{margin-bottom:2rem;}
+#lineage .lineage-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%;max-width:420px;}
+#lineage .lineage-pick{cursor:pointer;border:1px solid rgba(201,168,76,.45);background:rgba(201,168,76,.03);color:#C9A84C;padding:1.6rem .6rem;min-height:8.5rem;
+  display:flex;align-items:center;justify-content:center;font-family:'Cinzel',Georgia,serif;transition:border-color .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent;}
+#lineage .lineage-pick .n{font-family:'Cinzel',Georgia,serif;font-weight:900;color:#FFCC00;font-size:clamp(1.25rem,2.6vw,1.9rem);letter-spacing:.08em;text-transform:uppercase;text-shadow:0 0 20px rgba(255,200,0,.3);}
+#lineage .lineage-pick:active{border-color:#FFD700;box-shadow:0 0 14px rgba(255,215,0,.45);}
+@media (hover:hover){#lineage .lineage-pick:hover{border-color:#FFD700;transform:translateY(-3px);box-shadow:0 0 14px rgba(255,215,0,.35);}}
+#lineage .lineage-cat{display:none;}
+#lineage[data-cat="tesla"] .lineage-cat[data-cat="tesla"],
+#lineage[data-cat="berlioz"] .lineage-cat[data-cat="berlioz"],
+#lineage[data-cat="omalley"] .lineage-cat[data-cat="omalley"],
+#lineage[data-cat="kableton"] .lineage-cat[data-cat="kableton"]{display:flex;}
+#lineage[data-cat] .lineage-menu{display:none;}
+#lineage .lineage-cat + .lineage-cat{margin-top:0;padding-top:0;border-top:none;}
+#lineage .lineage-back{margin:2.2rem auto 0;font-family:'Cinzel',Georgia,serif;font-weight:900;font-size:1rem;letter-spacing:.15em;text-transform:uppercase;cursor:pointer;
+  background:transparent;color:rgba(255,200,0,.8);border:1px solid rgba(255,200,0,.35);padding:.6rem 1.4rem;break-inside:avoid;-webkit-tap-highlight-color:transparent;}
+#lineage .lineage-back:active{color:#FFCC00;border-color:#FFCC00;}
+@media (hover:hover){#lineage .lineage-back:hover{color:#FFCC00;border-color:#FFCC00;}}
+@media (max-width:700px){
+  #lineage .lineage-menu-sub{margin-bottom:1.2rem !important;}
+  #lineage .lineage-picks{gap:12px;max-width:360px;}
+  #lineage .lineage-pick{min-height:7rem;padding:1rem .4rem;}
+  #lineage .lineage-pick .n{font-size:1.35rem;}
+  #lineage .lineage-back{margin-top:1.4rem;}
+}
+@media (max-width:700px) and (max-height:620px){
+  #lineage .lineage-pick{min-height:5.4rem;padding:.6rem .4rem;}
+}

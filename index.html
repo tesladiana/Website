@@ -242,7 +242,16 @@
 </div>
 <div class="inner-page" id="lineage">
 <h2 class="page-title">Lineage</h2>
-<div class="lineage-cat lineage-first">
+<div class="lineage-menu" id="lineageMenu">
+<p class="lineage-sub lineage-menu-sub">Choose a cat to see its lineage</p>
+<div class="lineage-picks">
+<button type="button" class="lineage-pick" data-cat="tesla" onclick="showLineageCat('tesla')"><span class="n">Lady Tesla</span></button>
+<button type="button" class="lineage-pick" data-cat="berlioz" onclick="showLineageCat('berlioz')"><span class="n">Berlioz</span></button>
+<button type="button" class="lineage-pick" data-cat="omalley" onclick="showLineageCat('omalley')"><span class="n">O'Malley</span></button>
+<button type="button" class="lineage-pick" data-cat="kableton" onclick="showLineageCat('kableton')"><span class="n">Kableton</span></button>
+</div>
+</div>
+<div class="lineage-cat lineage-first" data-cat="tesla">
 <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:700;font-size:clamp(1.1rem,2.5vw,1.7rem);color:rgba(255,255,255,0.55);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:2.5rem;">The bloodline of Lady Tesla Diana</p>
 <div style="width:100%;max-width:760px;padding:0 1rem;">
 <div style="display:flex;width:100%;height:28px;border:1px solid rgba(201,168,76,0.4);overflow:hidden;margin-bottom:2.5rem;">
@@ -285,8 +294,9 @@
 </div>
 </div>
 </div>
+<button type="button" class="lineage-back" onclick="showLineageMenu()">&#8249; All Cats</button>
 </div>
-<div class="lineage-cat">
+<div class="lineage-cat" data-cat="berlioz">
 <h3 class="lineage-cat-name">Berlioz</h3>
 <p class="lineage-sub">The bloodline of Berlioz</p>
 <div class="lineage-wrap">
@@ -298,8 +308,9 @@
 <div class="music-card"><div class="music-card-title">Highlander — 11%</div><p>A newer breed known for ears that curl backward, a playful nature, and a short or bobtail in many, though not all, Highlanders.</p></div>
 <div class="music-card"><div class="music-card-title">Sphynx — 8%</div><p>Famously hairless, though not truly bare. A fine peach-fuzz covers the skin. The breed was developed in Toronto, Canada, in 1966.</p></div>
 <div class="music-card"><div class="music-card-title">Norwegian Forest Cat — 3%</div><p>A large, sturdy breed from Norway with a thick, water-resistant double coat, tufted ears, and a bushy tail built for cold, snowy winters.</p></div>
-</div></div></div>
-<div class="lineage-cat">
+</div></div><button type="button" class="lineage-back" onclick="showLineageMenu()">&#8249; All Cats</button>
+</div>
+<div class="lineage-cat" data-cat="omalley">
 <h3 class="lineage-cat-name">O'Malley</h3>
 <p class="lineage-sub">The bloodline of O'Malley</p>
 <div class="lineage-wrap">
@@ -313,8 +324,9 @@
 <div class="music-card"><div class="music-card-title">European Domestic Cat — 3%</div><p>Hardy, practical cats from the old country, shaped by centuries of life alongside people.</p></div>
 <div class="music-card"><div class="music-card-title">Highlander — 2%</div><p>A newer breed known for ears that curl backward, a playful nature, and a short or bobtail in many, though not all, Highlanders.</p></div>
 <div class="music-card"><div class="music-card-title">European Shorthair — 1%</div><p>A medium-sized, athletic European breed with a short, dense coat, recognized as a breed distinct from the European Domestic Cat.</p></div>
-</div></div></div>
-<div class="lineage-cat">
+</div></div><button type="button" class="lineage-back" onclick="showLineageMenu()">&#8249; All Cats</button>
+</div>
+<div class="lineage-cat" data-cat="kableton">
 <h3 class="lineage-cat-name">Kableton</h3>
 <p class="lineage-sub">The bloodline of Kableton</p>
 <div class="lineage-wrap">
@@ -326,7 +338,8 @@
 <div class="music-card"><div class="music-card-title">European Shorthair — 10%</div><p>A medium-sized, athletic European breed with a short, dense coat, recognized as a breed distinct from the European Domestic Cat.</p></div>
 <div class="music-card"><div class="music-card-title">Munchkin — 8%</div><p>Known for naturally short legs caused by a genetic mutation, while the rest of the body stays normal in size.</p></div>
 <div class="music-card"><div class="music-card-title">Maine Coon — 7%</div><p>Maine's official state cat. Known for tufted ears, a long shaggy coat, and a large frame built for harsh winters.</p></div>
-</div></div></div>
+</div></div><button type="button" class="lineage-back" onclick="showLineageMenu()">&#8249; All Cats</button>
+</div>
 </div>
 <!-- TRIVIA -->
 <audio id="audio-royal2" preload="metadata"><source src="media/99a99ef5a2.mp3" type="audio/mpeg"/></audio>
@@ -339,6 +352,22 @@
 <audio id="narr-4" preload="none"><source src="media/356584c04b.mp3" type="audio/mpeg"/></audio>
 <audio id="narr-5" preload="none"><source src="media/0a7f2e2889.mp3" type="audio/mpeg"/></audio>
 <script src="assets/js/main.js"></script>
+<script>
+// LINEAGE: opens on four name buttons (Lady Tesla, Berlioz, O'Malley, Kableton); a button shows only that cat.
+// BACK (top-left) returns from a cat to the four buttons first, then leaves Lineage.
+let lineageCat=null;
+function lineageResetPager(){ const l=document.getElementById('lineage'); l.scrollTop=0; if(window.Pager){ Pager.go(l,0); Pager.refresh(); } }
+function showLineageCat(cat){ const l=document.getElementById('lineage');
+  if(!l.querySelector('.lineage-cat[data-cat="'+cat+'"]')) return showLineageMenu();
+  lineageCat=cat; l.setAttribute('data-cat',cat); lineageResetPager(); }
+function showLineageMenu(){ const l=document.getElementById('lineage');
+  lineageCat=null; l.removeAttribute('data-cat'); lineageResetPager(); }
+(function(){ const _goBack=goBack; goBack=function(){
+  if(currentPage==='lineage' && lineageCat){ showLineageMenu(); return; }
+  const r=_goBack(); if(currentPage!=='lineage') showLineageMenu(); return r; };
+  const _showPage=showPage; showPage=function(id){ if(id==='lineage') showLineageMenu(); return _showPage(id); };
+})();
+</script>
 <script>
 // deep links from other pages: #menu or #<section>
 (function(){var h=location.hash.slice(1);if(!h)return;var hero=document.getElementById('hero');hero.style.display='none';hero.style.opacity='0';
