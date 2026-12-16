@@ -194,26 +194,157 @@
     crown(x+w/2, y+8, 7);
     g.fillStyle = '#111'; [x+14, x+w-14].forEach(wx => { g.beginPath(); g.arc(wx, y+RH-12, 8, 0, Math.PI*2); g.fill(); g.strokeStyle = GOLD; g.stroke(); });
     // little horse in front
-    const hx = dir > 0 ? x + w - 2 : x + 2;
-    g.fillStyle = '#e8e2d6'; g.beginPath(); g.ellipse(hx + dir*6, y+26, 8, 5, 0, 0, Math.PI*2); g.fill();
+    // the horse pulling the carriage: the same horse art, drawn smaller, harnessed in front
+    const cs = 0.56, hcx = dir > 0 ? x + w + 15 : x - 15;
+    const fy = y + RH - 5;
+    g.strokeStyle = '#2a1a0c'; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(dir > 0 ? x + w - 6 : x + 6, y + 31); g.lineTo(hcx - dir*9*cs, fy - 27*cs); g.stroke();
+    drawHorse({x: hcx - CW*1.5/2, w: CW*1.5, ph: (it.ph||0) + 1.3, artScale: cs}, y, dir);
   }
+
+  function poly(pts){ g.beginPath(); pts.forEach((p,i)=> i ? g.lineTo(p[0],p[1]) : g.moveTo(p[0],p[1])); g.closePath(); }
+  function bez(m, segs){ g.beginPath(); g.moveTo(m[0],m[1]); segs.forEach(s => g.bezierCurveTo(s[0],s[1],s[2],s[3],s[4],s[5])); g.closePath(); }
+  // tapered two-segment limb from p0 (top) through joint p1 to foot p2
+  function limb(pts, ws, col){
+    g.strokeStyle = col; g.lineCap = 'round'; g.lineJoin = 'round';
+    for(let i=0;i<pts.length-1;i++){ g.lineWidth = (ws[i]+ws[i+1])/2; g.beginPath(); g.moveTo(pts[i][0],pts[i][1]); g.lineTo(pts[i+1][0],pts[i+1][1]); g.stroke(); }
+  }
+  function hoof(x, col){ g.fillStyle = col; g.beginPath(); g.moveTo(x-2.6,-3.4); g.lineTo(x+2.2,-3.4); g.lineTo(x+3,-0.4); g.lineTo(x-3,-0.4); g.closePath(); g.fill(); }
   function drawHorse(it,y,dir){
-    const cx = it.x + it.w/2, by = y + RH/2 + 2, leg = Math.sin(S.t*14 + it.ph)*4;
-    g.fillStyle = '#6b3e1f'; g.beginPath(); g.ellipse(cx, by-4, it.w*0.36, 10, 0, 0, Math.PI*2); g.fill();
-    g.save(); g.translate(cx + dir*it.w*0.32, by-12); g.rotate(-dir*0.6); g.fillRect(-4,-14,9,18); g.restore();
-    g.beginPath(); g.ellipse(cx + dir*it.w*0.42, by-24, 8, 5, 0, 0, Math.PI*2); g.fill();
-    g.strokeStyle = '#3a200e'; g.lineWidth = 3;
-    [[-14,leg],[-8,-leg],[8,leg],[14,-leg]].forEach(([dx,l]) => { g.beginPath(); g.moveTo(cx+dx, by+4); g.lineTo(cx+dx+l, by+16); g.stroke(); });
-    g.fillStyle = '#4a2c6a'; g.fillRect(cx-9, by-14, 18, 6); g.fillStyle = GOLD; g.fillRect(cx-9, by-9, 18, 2);
+    const cx = it.x + it.w/2, gy = y + RH - 5, ph = S.t*13 + it.ph;
+    const sw = Math.sin(ph), bob = Math.abs(Math.cos(ph))*1.1;
+    const s = Math.min(1, it.w/80) * (it.artScale || 1);
+    g.save(); g.translate(cx, gy); g.scale(dir*s, s);
+    g.fillStyle = 'rgba(40,25,10,.22)'; g.beginPath(); g.ellipse(-1, 1.5, 33, 3, 0, 0, Math.PI*2); g.fill();
+    g.translate(0, -bob);
+    const COAT = '#8a4b24', COATD = '#5e2f14', COATL = '#ab6736', BLACK = '#1c110b', HOOF = '#17110c';
+    const FARC = '#4d2710', FARH = '#0e0a07';
+    // ---- far legs ----
+    const ff = sw*6, fh = -sw*6;
+    limb([[-14,-25],[-14.5+ff*0.3,-13],[-15+ff,-3]], [5,3.4,2.8], FARC); hoof(-15+ff, FARH);
+    limb([[15,-25],[19+fh*0.2,-17],[16.5+fh*0.6,-10],[16+fh,-3]], [7.5,4.6,3.4,2.8], FARC); hoof(16+fh, FARH);
+    // ---- tail ----
+    const tw = Math.sin(ph*0.5)*1.4;
+    g.fillStyle = BLACK;
+    bez([-26,-31], [[-31,-33,-35,-30,-35.5,-22+tw],[-36,-14+tw,-35,-6+tw,-33.5,-3+tw],[-31.5,-3+tw,-31,-6+tw,-31.5,-12+tw],[-32,-20,-31,-26,-27,-27],[-26.5,-28.5,-26,-30,-26,-31]]); g.fill();
+    // ---- body ----
+    const body = g.createLinearGradient(0, -40, 0, -14);
+    body.addColorStop(0, COATL); body.addColorStop(0.5, COAT); body.addColorStop(1, COATD);
+    g.fillStyle = body;
+    bez([-27,-30], [[-29,-36.5,-24,-38.5,-18,-37.5],[-9,-37.2,3,-37,11,-36.8],   // back
+                    [17,-36.8,21,-34,21.5,-28.5],                              // breast
+                    [21.5,-22,17,-19,9,-18.3],                                 // chest to belly
+                    [-2,-17.6,-15,-17.8,-23,-20],                              // belly
+                    [-28,-22,-29,-26,-27,-30]]); g.fill();
+    // muscle shading: haunch highlight, shoulder crease
+    g.fillStyle = 'rgba(255,205,150,.20)'; g.beginPath(); g.ellipse(-18,-30.5,6.5,4.8,-0.25,0,Math.PI*2); g.fill();
+    g.strokeStyle = 'rgba(45,18,6,.30)'; g.lineWidth = 0.9; g.beginPath(); g.moveTo(12.5,-34); g.quadraticCurveTo(10.5,-27,12,-20.5); g.stroke();
+    g.strokeStyle = 'rgba(45,18,6,.22)'; g.beginPath(); g.moveTo(-11,-33); g.quadraticCurveTo(-13,-28,-12,-22); g.stroke();
+    // ---- near hind leg (stifle -> gaskin -> hock -> cannon) ----
+    const nh = sw*6;
+    limb([[16,-25],[21.5-nh*0.2,-17.5],[17.5-nh*0.6,-10.5],[17-nh,-3]], [8.5,5,3.6,3], COATD);
+    hoof(17-nh, HOOF);
+    // ---- near foreleg ----
+    const nf = -sw*6;
+    limb([[-14,-25],[-14.5+nf*0.35,-13.5],[-15+nf,-3]], [6,3.8,3], COATD);
+    hoof(-15+nf, HOOF);
+    // ---- neck (arched crest) ----
+    g.fillStyle = COAT;
+    bez([9,-35.5], [[12,-40,17,-45,21.5,-48.5],[25,-49.5,27.5,-47.5,27,-45],[24.5,-41,22.5,-34,21,-27],[17.5,-27.5,14,-30,9,-35.5]]); g.fill();
+    g.fillStyle = 'rgba(255,205,150,.14)'; g.beginPath(); g.ellipse(19,-38,2.2,6,-0.5,0,Math.PI*2); g.fill();
+    // ---- mane along the crest ----
+    g.fillStyle = BLACK;
+    bez([8.5,-36.8], [[11.5,-41.5,16,-46.5,20.5,-50],[23,-51,25.5,-50.5,27,-49],[24.5,-48.2,22,-47.5,20,-45.5],[16.5,-42,13.5,-37.5,12,-34.5],[10.5,-34.8,9.3,-35.6,8.5,-36.8]]); g.fill();
+    // forelock
+    poly([[22.5,-49.5],[25,-52.5],[27.5,-48.5],[25.5,-47.5]]); g.fill();
+    // ---- head: poll, forehead, nose, muzzle, chin, jaw ----
+    g.fillStyle = COAT;
+    bez([21.5,-48.5], [[24,-51,28,-50.8,30.5,-48.5],[33,-46,36,-43.5,38.3,-41.3],[39.6,-40.2,39.6,-38.4,38.2,-37.8],[36.4,-37.1,34.6,-37.6,33.4,-38.6],[31.5,-40,29.5,-41.3,27.8,-42.3],[25.5,-43.6,23.2,-44.8,21.8,-45.6],[21,-46.5,21,-47.6,21.5,-48.5]]); g.fill();
+    // dark muzzle
+    g.fillStyle = '#3d1f0d'; g.beginPath(); g.ellipse(37.2,-39.4,2.6,2,-0.6,0,Math.PI*2); g.fill();
+    g.fillStyle = '#0a0604'; g.beginPath(); g.ellipse(37.9,-39.9,0.7,0.5,-0.6,0,Math.PI*2); g.fill();   // nostril
+    g.strokeStyle = '#2a1408'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(36.6,-38.1); g.lineTo(34.4,-38.3); g.stroke(); // mouth
+    // blaze
+    g.strokeStyle = 'rgba(246,240,228,.9)'; g.lineWidth = 1.4; g.lineCap='round'; g.beginPath(); g.moveTo(27.6,-49.3); g.quadraticCurveTo(31,-45.5,34.6,-42.2); g.stroke();
+    // ears
+    g.fillStyle = COATD;
+    bez([23,-49.8], [[22.4,-52.5,22.2,-54.5,22.6,-55.3],[23.8,-54.3,25.2,-52.3,25.8,-50.2]]); g.fill();
+    bez([26,-49.6], [[26.3,-52.4,26.8,-54.4,27.5,-55.2],[28.4,-53.8,29.1,-51.8,29.2,-49.6]]); g.fill();
+    g.fillStyle = '#8a5646'; poly([[26.8,-50.4],[27.4,-53.4],[28.4,-50.2]]); g.fill();
+    // eye with brow
+    g.fillStyle = '#0c0704'; g.beginPath(); g.ellipse(28.2,-46.4,1.25,1.45,-0.3,0,Math.PI*2); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(28.6,-46.9,0.42,0,Math.PI*2); g.fill();
+    // bridle: cheekpiece from ear to bit, noseband
+    g.strokeStyle = '#2a1a0c'; g.lineWidth = 0.8;
+    g.beginPath(); g.moveTo(25.8,-49.6); g.lineTo(35.4,-39.2); g.stroke();
+    g.strokeStyle = GOLD; g.lineWidth = 0.9;
+    g.beginPath(); g.moveTo(33.6,-43.6); g.lineTo(35.2,-40.6); g.stroke();
+    g.fillStyle = GOLD; g.beginPath(); g.arc(35.4,-39.2,0.9,0,Math.PI*2); g.fill();
+    // ---- royal saddle cloth & saddle ----
+    g.fillStyle = '#4a2c6a';
+    bez([-9.5,-37.4], [[-3,-37.5,3,-37.4,8.5,-37.3],[9.3,-33,9,-30,8.6,-26.8],[-3,-26.2,-6,-26.3,-10.2,-26.8],[-10.4,-30,-10.2,-33.5,-9.5,-37.4]]); g.fill();
+    g.strokeStyle = GOLD; g.lineWidth = 1.1; g.beginPath(); g.moveTo(-10,-27.8); g.quadraticCurveTo(-1,-27.2,8.6,-27.8); g.stroke();
+    g.fillStyle = GOLD; g.beginPath(); g.arc(-0.8,-32,1.5,0,Math.PI*2); g.fill();
+    g.fillStyle = '#2b1738'; rr(-6.5,-38.6,12,2.8,1.2); g.fill();
+    g.strokeStyle = '#2a1a0c'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(-7,-36.5); g.lineTo(-8,-19); g.stroke();  // girth hint
+    g.restore();
   }
-  function drawDog(it,y,dir){       // corgi
-    const cx = it.x + it.w/2, by = y + RH/2 + 6, b = Math.abs(Math.sin(S.t*18 + it.ph))*3;
-    g.fillStyle = '#d98b3a'; g.beginPath(); g.ellipse(cx, by-b, 15, 8, 0, 0, Math.PI*2); g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(cx, by+3-b, 10, 4, 0, 0, Math.PI*2); g.fill();
-    g.fillStyle = '#d98b3a'; g.beginPath(); g.arc(cx + dir*14, by-8-b, 7, 0, Math.PI*2); g.fill();
-    g.beginPath(); g.moveTo(cx+dir*10, by-12-b); g.lineTo(cx+dir*12, by-21-b); g.lineTo(cx+dir*15, by-13-b); g.fill();
-    g.beginPath(); g.moveTo(cx+dir*15, by-12-b); g.lineTo(cx+dir*19, by-20-b); g.lineTo(cx+dir*20, by-10-b); g.fill();
-    g.fillStyle = GOLD; g.fillRect(cx+dir*9-3, by-5-b, 6, 3);
+
+  function drawDog(it,y,dir){       // Pembroke Welsh corgi
+    const cx = it.x + it.w/2, gy = y + RH - 6, ph = S.t*20 + it.ph;
+    const sw = Math.sin(ph), bob = Math.abs(Math.sin(ph))*1.2;
+    const s = Math.min(1, it.w/42.7);
+    g.save(); g.translate(cx, gy); g.scale(dir*s, s);
+    g.fillStyle = 'rgba(40,25,10,.22)'; g.beginPath(); g.ellipse(-1, 1.2, 19, 2.4, 0, 0, Math.PI*2); g.fill();
+    g.translate(0, -bob);
+    const RED = '#d9822f', REDD = '#a85a1c', REDL = '#eea458', WHITE = '#f7f1e6', WHITED = '#cfc4b2';
+    // far legs (short), slightly darker
+    g.fillStyle = '#b3661f';
+    rr(-13.5 + sw*2.2, -9.5, 3.4, 9.5, 1.5); g.fill(); rr(8.5 - sw*2.2, -9.5, 3.4, 9.5, 1.5); g.fill();
+    // tail nub
+    g.fillStyle = REDD; g.beginPath(); g.ellipse(-17.8, -16.5, 2.2, 1.8, -0.5, 0, Math.PI*2); g.fill();
+    // body: long, low, level topline, deep chest
+    const body = g.createLinearGradient(0, -22, 0, -6);
+    body.addColorStop(0, REDL); body.addColorStop(0.55, RED); body.addColorStop(1, REDD);
+    g.fillStyle = body;
+    bez([-17.5,-14.5], [[-18.5,-19.5,-15,-21.3,-10,-21],[-3,-21,4,-21,8.5,-20.3],[11.5,-19.8,12.8,-17.5,12.6,-14],[12.6,-9.5,10,-7.3,5,-7],[-3,-6.8,-11,-6.8,-15,-8.3],[-17.5,-9.5,-18,-12,-17.5,-14.5]]); g.fill();
+    // white underside (kept inside the body outline)
+    g.fillStyle = WHITE;
+    g.beginPath(); g.moveTo(-12,-8.2); g.bezierCurveTo(-6,-6.9,2,-6.9,7,-7.6); g.bezierCurveTo(10.5,-8.2,12.2,-9.6,12.4,-11.5);
+    g.bezierCurveTo(10,-9.8,6,-9.2,1,-9.3); g.bezierCurveTo(-4,-9.4,-9,-9.2,-12,-8.2); g.closePath(); g.fill();
+    // near legs: short, white socks with toes
+    [[-11.5, -sw*2.2],[10.3, sw*2.2]].forEach(([lx, d]) => {
+      g.fillStyle = RED; rr(lx + d*0.3, -10.5, 3.8, 6.5, 1.5); g.fill();
+      g.fillStyle = WHITE; rr(lx + d, -5.6, 4, 5.6, 1.6); g.fill();
+      g.strokeStyle = WHITED; g.lineWidth = 0.45; g.beginPath(); g.moveTo(lx+d+1.3,-2.6); g.lineTo(lx+d+1.3,-0.5); g.moveTo(lx+d+2.6,-2.6); g.lineTo(lx+d+2.6,-0.5); g.stroke();
+    });
+    // white neck & chest ruff
+    g.fillStyle = WHITE;
+    bez([7.5,-19.8], [[10,-20.4,12.5,-19,13,-16.5],[13.4,-13.5,12.6,-10.5,11,-8.4],[9.6,-8.2,8.4,-9,8,-10.5],[7.2,-13.5,6.8,-17,7.5,-19.8]]); g.fill();
+    // head
+    g.fillStyle = RED;
+    bez([8.5,-21.5], [[8.5,-26,12,-28.2,16,-26.8],[18.6,-25.9,19.8,-24,20.2,-22.4],[22.5,-21.6,25.2,-20.2,25.9,-18.6],[26.2,-17.3,25,-16.3,23.2,-16.4],[20.5,-16.5,18.2,-17,16,-17.6],[12.8,-17.8,9.5,-19,8.5,-21.5]]); g.fill();
+    // white muzzle
+    g.fillStyle = WHITE; bez([20.4,-21.6], [[22.4,-21,24.9,-19.9,25.8,-18.6],[26.1,-17.4,24.9,-16.4,23.2,-16.5],[21.6,-16.6,20.4,-17.4,20,-18.8],[19.9,-19.8,20,-20.8,20.4,-21.6]]); g.fill();
+    // blaze
+    g.strokeStyle = WHITE; g.lineWidth = 1.7; g.lineCap='round'; g.beginPath(); g.moveTo(14.6,-26.9); g.quadraticCurveTo(16.6,-24,18.6,-21.6); g.stroke();
+    // nose & mouth
+    g.fillStyle = '#14100c'; g.beginPath(); g.ellipse(25.3,-18.4,1.15,0.95,0.2,0,Math.PI*2); g.fill();
+    g.strokeStyle = '#5a2e10'; g.lineWidth = 0.45; g.beginPath(); g.moveTo(24.9,-17.1); g.quadraticCurveTo(23.6,-16.6,22.2,-16.9); g.stroke();
+    // eye
+    g.fillStyle = '#1a0e06'; g.beginPath(); g.ellipse(17.8,-23.1,1.15,1.25,0,0,Math.PI*2); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(18.2,-23.5,0.4,0,Math.PI*2); g.fill();
+    // big upright ears
+    g.fillStyle = REDD;
+    bez([10.8,-26.2], [[10.2,-29.5,10,-32.5,10.6,-34],[12.6,-32.4,14.6,-29.8,15.6,-27.4]]); g.fill();
+    bez([15,-27.4], [[15.8,-30.4,16.6,-33.2,17.6,-34.4],[19,-32.4,19.8,-28.8,19.8,-25.9]]); g.fill();
+    g.fillStyle = '#f0b9a0';
+    poly([[11.6,-27.4],[11.3,-32],[14.4,-27.9]]); g.fill();
+    poly([[16.1,-27.8],[17.5,-32.4],[18.8,-26.6]]); g.fill();
+    // gold collar with tag
+    g.strokeStyle = GOLD; g.lineWidth = 1.5; g.beginPath(); g.moveTo(7.6,-19.6); g.quadraticCurveTo(9.6,-15.5,12.6,-13.2); g.stroke();
+    g.fillStyle = '#ffe27a'; g.beginPath(); g.arc(11.4,-12.6,1.1,0,Math.PI*2); g.fill();
+    g.restore();
   }
   function drawGuard(it,y){
     const cx = it.x + it.w/2, by = y + 6, s = Math.sin(S.t*6 + it.ph)*2;
