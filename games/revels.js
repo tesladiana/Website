@@ -34,10 +34,10 @@ function showTrivia(){ hideAll(); doc.getElementById('trivia-levels').classList.
 
 // ---------- story intros (shown before play starts) ----------
 const TRIVIA_STORY = {
-  first:  ["First Grade", "Hear ye, tiny scholars! The Sovereign, Lady Tesla, watches from her throne as the royal kittens take their very first test.", "Answer her easy questions, and you may be named Official Treat Taster of the kingdom!"],
-  fourth: ["Fourth Grade", "Mystery at court! Someone knocked the Sovereign's glass off the table, and Lady Tesla wants to know who remembers the tales of her household.", "Answer her questions, brave scholar, and the court will cheer your name!"],
-  eighth: ["Eighth Grade", "The royal clock is ticking! The Sovereign, Lady Tesla, has set a harder test, and she has already yawned twice. Never a good sign.", "Think fast, and prove your memory is mightier than a midnight zoomie!"],
-  tenth:  ["The Sovereign's Trial", "Behold! You stand before the Sovereign, Lady Tesla, for the kingdom's most dangerous test.", "The words are tricky and time is short. Win and become her royal advisor, or be banished... to the hallway!"]
+  first:  ["First Grade", "The Sovereign, Lady Tesla, watches from her throne as the royal kittens sit for their very first test.", "Answer her questions well, and you may be named Official Treat Taster of the kingdom."],
+  fourth: ["Fourth Grade", "Someone knocked the Sovereign's glass from the table. Lady Tesla now seeks to know who remembers the tales of her household.", "Answer her questions, brave scholar, and prove yourself worthy of the court."],
+  eighth: ["Eighth Grade", "The royal clock is ticking. The Sovereign, Lady Tesla, has set a harder test, and she has already yawned twice. Take heed.", "Think swiftly, and prove your memory is worthy of her court."],
+  tenth:  ["The Sovereign's Trial", "You stand before the Sovereign, Lady Tesla, for the most dangerous test in the kingdom.", "The words are hard and time is short. Prevail and become her royal advisor, or be banished... to the hallway."]
 };
 function showLevelStory(level){
   currentLevel = level; stopTimer();
