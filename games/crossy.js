@@ -19,7 +19,10 @@
   // side view with a tall tail (small body for its height); Tesla's is an upright front view.
   const DRAW = {Tesla:0.92, Berlioz:1.2, OMalley:1, Kableton:1};
   const imgs = {}; ORDER.forEach(k => { const i = new Image(); i.src = CATS[k].img; imgs[k] = i; });
-  const W = 480, H = 640, COLS = 9, CW = W/COLS, RH = 53, GOAL = 1000;
+  const W = 480, H = 640, GOAL = 1000;
+  // Everything on the board is drawn SC times bigger than the original layout (COLS = 9, RH = 53).
+  // Fewer, wider columns and taller lanes keep the bigger sprites inside their lanes.
+  const SC = 1.3, COLS = 7, CW = W/COLS, RH = 53*SC;
   const DPR = Math.min(2, window.devicePixelRatio || 1);
   const cv = $('c-canvas'); cv.width = W*DPR; cv.height = H*DPR;
   const g = cv.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0);
@@ -28,7 +31,7 @@
 
   // ---------- lanes ----------
   const HAZ = {             // w in cells, speed range
-    carriage:{w:2.2, sp:[55,95]}, horse:{w:1.5, sp:[90,140]}, dog:{w:0.8, sp:[130,190]}, guard:{w:0.7, sp:[30,50]}
+    carriage:{w:218*SC/CW, sp:[55,95]}, horse:{w:1.5, sp:[90,140]}, dog:{w:0.8, sp:[130,190]}, guard:{w:0.7, sp:[30,50]}
   };
   function makeLane(row){
     if(row < 3) return {type:'garden', items:[]};
@@ -40,7 +43,8 @@
       L.kind = kinds[Math.floor(Math.random()*kinds.length)];
       const h = HAZ[L.kind];
       L.speed = (h.sp[0] + Math.random()*(h.sp[1]-h.sp[0])) * (1 + diff*0.8);
-      const n = L.kind === 'guard' ? 3 : 1 + Math.floor(Math.random()*(2 + diff*1.5));
+      // carriage rigs are long now, so at most two per lane (three would overlap)
+      const n = L.kind === 'guard' ? 3 : L.kind === 'carriage' ? 1 + Math.floor(Math.random()*1.6) : 1 + Math.floor(Math.random()*(2 + diff*1.5));
       for(let i=0;i<n;i++) L.items.push({x: i*(W+CW*3)/n + Math.random()*30, w: CW*h.w, ph: Math.random()*6});
     } else if(type === 'pond'){
       L.speed = 35 + Math.random()*40 + diff*35;
@@ -49,11 +53,12 @@
       const wcells = L.kind === 'lily' ? 1 : 2 + Math.floor(Math.random()*2);
       for(let i=0;i<n;i++) L.items.push({x: i*(W+CW*2)/n + Math.random()*20, w: CW*wcells, seed: Math.random()});
     } else {
-      for(let c=0;c<COLS;c++) if(c !== 4 && Math.random() < 0.13) L.items.push({col:c, kind: Math.random()<0.5 ? 'topiary' : 'roses', scale: 0.7 + Math.random()*0.6});
+      for(let c=0;c<COLS;c++) if(c !== START && Math.random() < 0.13) L.items.push({col:c, kind: Math.random()<0.5 ? 'topiary' : 'roses', scale: 0.7 + Math.random()*0.6});
     }
     return L;
   }
   const lane = row => S.lanes[row] || (S.lanes[row] = makeLane(row));
+  const START = Math.floor(COLS/2);   // centre column: 3 of 7
   const blocked = (row,col) => { const L = lane(row); return L.type === 'garden' && L.items.some(b => b.col === col); };
 
   // ---------- screens ----------
@@ -90,7 +95,7 @@
     if(!chosen) return;
     stop();
     const c = CATS[chosen];
-    S = {c, lanes:{}, row:0, col:4, x:4*CW, fromX:4*CW, fromRow:0, hopT:1, lives:c.lives, maxRow:0, cam:0,
+    S = {c, lanes:{}, row:0, col:START, x:START*CW, fromX:START*CW, fromRow:0, hopT:1, lives:c.lives, maxRow:0, cam:0,
          inv:0, flash:0, freeze:0, shield:0, pounce:false, cool:0, running:true, last:performance.now(), t:0};
     for(let r=0;r<20;r++) lane(r);
     show('c-play');
@@ -134,7 +139,7 @@
     S.lives--; S.flash = 1; S.inv = 1.5;
     if(S.lives <= 0) return end(false, why);
     let r = S.row; while(r > 0 && lane(r).type !== 'garden') r--;
-    S.row = S.fromRow = r; S.col = 4; S.x = S.fromX = 4*CW; S.hopT = 1;
+    S.row = S.fromRow = r; S.col = START; S.x = S.fromX = START*CW; S.hopT = 1;
     hud(why + ' Lives left: ' + S.lives + '.');
   }
   function end(won, why){
@@ -186,20 +191,58 @@
   const GOLD = '#C9A84C';
   function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
   function crown(x,y,s,col){ g.fillStyle = col || GOLD; g.beginPath(); g.moveTo(x-s,y); g.lineTo(x-s,y-s*0.8); g.lineTo(x-s*0.5,y-s*0.35); g.lineTo(x,y-s); g.lineTo(x+s*0.5,y-s*0.35); g.lineTo(x+s,y-s*0.8); g.lineTo(x+s,y); g.closePath(); g.fill(); }
+  // Carriage + harness horse + coachman, laid out in a local frame that faces right:
+  // u runs 0..it.w across the whole rig, v is the height above the lane's ground line.
+  // The rig is CARR_W wide in art units and is scaled by K = SC so it matches the bigger board.
+  const CARR = {body:124, gap:14, horse:80};
+  const CARR_W = CARR.body + CARR.gap + CARR.horse;
   function drawCarriage(it,y,dir){
-    const x = it.x, w = it.w;
-    g.fillStyle = '#5a0f1c'; rr(x+4, y+8, w-8, 26, 6); g.fill();
-    g.strokeStyle = GOLD; g.lineWidth = 2; rr(x+4, y+8, w-8, 26, 6); g.stroke();
-    g.fillStyle = 'rgba(255,230,160,.35)'; g.fillRect(x+w/2-12, y+13, 24, 12);
-    crown(x+w/2, y+8, 7);
-    g.fillStyle = '#111'; [x+14, x+w-14].forEach(wx => { g.beginPath(); g.arc(wx, y+RH-12, 8, 0, Math.PI*2); g.fill(); g.strokeStyle = GOLD; g.stroke(); });
-    // little horse in front
-    // the horse pulling the carriage: the same horse art, drawn smaller, harnessed in front
-    const cs = 0.56, hcx = dir > 0 ? x + w + 15 : x - 15;
-    const fy = y + RH - 5;
-    g.strokeStyle = '#2a1a0c'; g.lineWidth = 1.2;
-    g.beginPath(); g.moveTo(dir > 0 ? x + w - 6 : x + 6, y + 31); g.lineTo(hcx - dir*9*cs, fy - 27*cs); g.stroke();
-    drawHorse({x: hcx - CW*1.5/2, w: CW*1.5, ph: (it.ph||0) + 1.3, artScale: cs}, y, dir);
+    const w = it.w, gy = y + RH - 5, k = w / CARR_W;        // k follows the hitbox width
+    const ox = dir > 0 ? it.x : it.x + w;
+    const P = (u,v) => [ox + dir*u*k, gy + v*k];
+    g.save(); g.translate(ox, gy); g.scale(dir * k, k);
+    const B = CARR.body, top = -58, bot = -19;
+    // wheels
+    [20, B-20].forEach(wx => {
+      g.fillStyle = '#111'; g.beginPath(); g.arc(wx, -11, 11, 0, Math.PI*2); g.fill();
+      g.strokeStyle = GOLD; g.lineWidth = 2; g.stroke();
+      g.strokeStyle = 'rgba(201,168,76,.75)'; g.lineWidth = 1;
+      for(let a=0;a<4;a++){ const t = a*Math.PI/4 + 0.4; g.beginPath(); g.moveTo(wx - Math.cos(t)*9, -11 - Math.sin(t)*9); g.lineTo(wx + Math.cos(t)*9, -11 + Math.sin(t)*9); g.stroke(); }
+      g.fillStyle = GOLD; g.beginPath(); g.arc(wx, -11, 2.4, 0, Math.PI*2); g.fill();
+    });
+    // carriage body
+    g.fillStyle = '#5a0f1c'; rr(4, top, B-8, bot-top, 8); g.fill();
+    g.strokeStyle = GOLD; g.lineWidth = 2.2; rr(4, top, B-8, bot-top, 8); g.stroke();
+    g.strokeStyle = 'rgba(201,168,76,.8)'; g.lineWidth = 1.1; g.beginPath(); g.moveTo(9, bot-6); g.lineTo(B-9, bot-6); g.stroke();
+    // window
+    g.fillStyle = 'rgba(255,230,160,.38)'; rr(B/2-22, top+8, 32, 17, 3); g.fill();
+    g.strokeStyle = GOLD; g.lineWidth = 1.1; rr(B/2-22, top+8, 32, 17, 3); g.stroke();
+    crown(B/2-6, top, 9);
+    // coachman on the front bench: legs, coat, arm, head, top hat
+    const sx = B - 24;
+    g.fillStyle = '#2a0710'; rr(sx-3, top-5, 24, 5, 2); g.fill();                 // bench
+    g.fillStyle = '#15111c'; rr(sx+2, top-10, 14, 5, 2); g.fill();                // seated legs
+    g.fillStyle = '#0b0907'; rr(sx+13, top-10, 6, 5, 1.5); g.fill();              // boot
+    g.fillStyle = '#1f3d6e'; poly([[sx-1,top-9],[sx+2,top-27],[sx+12,top-27],[sx+15,top-9]]); g.fill();   // coat
+    g.strokeStyle = GOLD; g.lineWidth = 1; g.beginPath(); g.moveTo(sx+7, top-26); g.lineTo(sx+7, top-10); g.stroke();
+    g.fillStyle = GOLD; [-23,-19,-15].forEach(yy => { g.beginPath(); g.arc(sx+7, top+yy, 0.9, 0, Math.PI*2); g.fill(); });
+    g.strokeStyle = '#1f3d6e'; g.lineWidth = 3.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(sx+11, top-24); g.lineTo(sx+20, top-18); g.stroke();  // arm
+    g.fillStyle = '#f0c9a0'; g.beginPath(); g.arc(sx+20.5, top-17.5, 1.9, 0, Math.PI*2); g.fill();   // hand
+    g.fillStyle = '#f0c9a0'; g.beginPath(); g.arc(sx+7, top-32, 5, 0, Math.PI*2); g.fill();          // head
+    g.fillStyle = '#1a0e06'; g.beginPath(); g.arc(sx+9.2, top-32.5, 0.8, 0, Math.PI*2); g.fill();    // eye
+    g.fillStyle = '#111'; rr(sx-1, top-38, 16, 2.6, 1); g.fill(); g.fillRect(sx+1.5, top-51, 11, 14);  // top hat
+    g.fillStyle = GOLD; g.fillRect(sx+1.5, top-40.5, 11, 2.2);
+    g.restore();
+    // harness horse in front, same horse art
+    const hs = 1.0, hcx = B + CARR.gap + CARR.horse/2;
+    g.strokeStyle = '#2a1a0c'; g.lineWidth = 1.4;
+    let a = P(B-6, -30), b2 = P(hcx - 10*hs, -27*hs); g.beginPath(); g.moveTo(a[0],a[1]); g.lineTo(b2[0],b2[1]); g.stroke();
+    // reins from the coachman's hand to the horse's bit
+    g.strokeStyle = '#3a2412'; g.lineWidth = 1;
+    a = P(sx+20.5, top-17.5); b2 = P(hcx + 35.4*hs, -39.2*hs);
+    g.beginPath(); g.moveTo(a[0],a[1]); g.quadraticCurveTo((a[0]+b2[0])/2, Math.max(a[1],b2[1]) + 6*k, b2[0], b2[1]); g.stroke();
+    const hc = P(hcx, 0)[0];
+    drawHorse({x: hc - CW*1.5/2, w: CW*1.5, ph: (it.ph||0) + 1.3, artScale: hs*k*80/(CW*1.5)}, y, dir);
   }
 
   function poly(pts){ g.beginPath(); pts.forEach((p,i)=> i ? g.lineTo(p[0],p[1]) : g.moveTo(p[0],p[1])); g.closePath(); }
@@ -213,7 +256,7 @@
   function drawHorse(it,y,dir){
     const cx = it.x + it.w/2, gy = y + RH - 5, ph = S.t*13 + it.ph;
     const sw = Math.sin(ph), bob = Math.abs(Math.cos(ph))*1.1;
-    const s = Math.min(1, it.w/80) * (it.artScale || 1);
+    const s = it.w/80 * (it.artScale === undefined ? 1 : it.artScale);   // standalone horses grow with the wider cells (~SC)
     g.save(); g.translate(cx, gy); g.scale(dir*s, s);
     g.fillStyle = 'rgba(40,25,10,.22)'; g.beginPath(); g.ellipse(-1, 1.5, 33, 3, 0, 0, Math.PI*2); g.fill();
     g.translate(0, -bob);
@@ -293,7 +336,7 @@
   function drawDog(it,y,dir){       // Pembroke Welsh corgi
     const cx = it.x + it.w/2, gy = y + RH - 6, ph = S.t*20 + it.ph;
     const sw = Math.sin(ph), bob = Math.abs(Math.sin(ph))*1.2;
-    const s = Math.min(1, it.w/42.7);
+    const s = it.w/42.7;   // corgis grow with the wider cells (~SC)
     g.save(); g.translate(cx, gy); g.scale(dir*s, s);
     g.fillStyle = 'rgba(40,25,10,.22)'; g.beginPath(); g.ellipse(-1, 1.2, 19, 2.4, 0, 0, Math.PI*2); g.fill();
     g.translate(0, -bob);
@@ -347,29 +390,33 @@
     g.restore();
   }
   function drawGuard(it,y){
-    const cx = it.x + it.w/2, by = y + 6, s = Math.sin(S.t*6 + it.ph)*2;
+    const cx = it.x + it.w/2, s = Math.sin(S.t*6 + it.ph)*2;
+    g.save(); g.translate(cx, y + RH - 3); g.scale(SC, SC); g.translate(-cx, -(y + 50));   // feet on the lane bottom
+    const by = y + 6;
     g.fillStyle = '#111'; rr(cx-7, by, 14, 16, 6); g.fill();               // bearskin
     g.fillStyle = '#f0c9a0'; g.fillRect(cx-5, by+15, 10, 6);
     g.fillStyle = '#B3123A'; g.fillRect(cx-8, by+21, 16, 14);
     g.fillStyle = GOLD; g.fillRect(cx-1, by+21, 2, 14);
     g.fillStyle = '#0d0d2a'; g.fillRect(cx-7, by+35, 6, 9+s); g.fillRect(cx+1, by+35, 6, 9-s);
+    g.restore();
   }
   function drawLily(it,y){
     const cx = it.x + it.w/2, cy = y + RH/2;
-    g.fillStyle = '#2f8a3a'; g.beginPath(); g.arc(cx, cy, CW*0.44, 0.35, Math.PI*2 - 0.1); g.lineTo(cx,cy); g.fill();
+    g.fillStyle = '#2f8a3a'; g.beginPath(); g.arc(cx, cy, it.w*0.46, 0.35, Math.PI*2 - 0.1); g.lineTo(cx,cy); g.fill();
     g.strokeStyle = '#1e5e27'; g.lineWidth = 2; g.stroke();
     const pink = ['#f3a6c0','#ffffff','#ffd166'][Math.floor(it.seed*3)];
-    for(let k=0;k<6;k++){ g.fillStyle = pink; g.beginPath(); g.ellipse(cx + Math.cos(k)*6, cy-4 + Math.sin(k)*6, 6, 3, k, 0, Math.PI*2); g.fill(); }
-    g.fillStyle = '#ffd700'; g.beginPath(); g.arc(cx, cy-4, 3, 0, Math.PI*2); g.fill();
+    const ls = it.w/53.33;
+    for(let k=0;k<6;k++){ g.fillStyle = pink; g.beginPath(); g.ellipse(cx + Math.cos(k)*6*ls, cy-4*ls + Math.sin(k)*6*ls, 6*ls, 3*ls, k, 0, Math.PI*2); g.fill(); }
+    g.fillStyle = '#ffd700'; g.beginPath(); g.arc(cx, cy-4*ls, 3*ls, 0, Math.PI*2); g.fill();
   }
   function drawRaft(it,y){
-    g.fillStyle = '#2f6b2f'; rr(it.x+3, y+9, it.w-6, RH-18, 14); g.fill();
+    g.fillStyle = '#2f6b2f'; rr(it.x+3*SC, y+7*SC, it.w-6*SC, RH-14*SC, 14*SC); g.fill();
     g.strokeStyle = GOLD; g.lineWidth = 1.5; g.stroke();
     const cols = ['#B3123A','#f3a6c0','#ffd166','#ffffff','#9b59b6'];
-    for(let fx = it.x + 12, k = 0; fx < it.x + it.w - 8; fx += 16, k++){
+    for(let fx = it.x + 12*SC, k = 0; fx < it.x + it.w - 8*SC; fx += 16*SC, k++){
       g.fillStyle = cols[(k + Math.floor(it.seed*5)) % 5];
-      for(let p=0;p<5;p++){ g.beginPath(); g.arc(fx + Math.cos(p*1.256)*4, y+RH/2 + Math.sin(p*1.256)*4 + (k%2?-5:5), 3.2, 0, Math.PI*2); g.fill(); }
-      g.fillStyle = '#ffd700'; g.beginPath(); g.arc(fx, y+RH/2 + (k%2?-5:5), 2, 0, Math.PI*2); g.fill();
+      for(let p=0;p<5;p++){ g.beginPath(); g.arc(fx + Math.cos(p*1.256)*4*SC, y+RH/2 + Math.sin(p*1.256)*4*SC + (k%2?-5:5)*SC, 3.2*SC, 0, Math.PI*2); g.fill(); }
+      g.fillStyle = '#ffd700'; g.beginPath(); g.arc(fx, y+RH/2 + (k%2?-5:5)*SC, 2*SC, 0, Math.PI*2); g.fill();
     }
   }
   function draw(){
@@ -384,22 +431,27 @@
         g.fillStyle = '#b9a47a'; g.fillRect(0,y,W,RH);
         g.fillStyle = 'rgba(80,60,30,.18)'; for(let k=0;k<26;k++) g.fillRect((k*53 + r*29) % W, y + (k*17 % RH), 3, 2);
         g.fillStyle = GOLD; g.fillRect(0,y,W,2); g.fillRect(0,y+RH-2,W,2);
-        L.items.forEach(it => ({carriage:drawCarriage, horse:drawHorse, dog:drawDog, guard:drawGuard})[L.kind](it, y, L.dir));
       } else {
         g.fillStyle = '#123a5c'; g.fillRect(0,y,W,RH);
         g.fillStyle = 'rgba(255,255,255,.08)'; for(let i=0;i<6;i++) g.fillRect(((i*83 + r*37) + S.t*10*L.dir + W) % W, y+10+(i%3)*12, 22, 2);
-        L.items.forEach(it => (L.kind === 'lily' ? drawLily : drawRaft)(it, y));
       }
-      if(r > 0 && r % 25 === 0){ g.fillStyle = GOLD; g.font = "700 11px 'Title Wave',serif"; g.fillText(String(r), 4, y+13); }
+      if(r > 0 && r % 25 === 0){ g.fillStyle = GOLD; g.font = "700 " + Math.round(11*SC) + "px 'Title Wave',serif"; g.fillText(String(r), 4, y+13*SC); }
+    }
+    // hazards and pond floats in their own pass, from the top lane downward, so tall sprites
+    // (horse ears, the coachman's hat) are never painted over by the lane above them.
+    for(let r=r1;r>=r0;r--){
+      const L = lane(r), y = yOf(r);
+      if(L.type === 'path') L.items.forEach(it => ({carriage:drawCarriage, horse:drawHorse, dog:drawDog, guard:drawGuard})[L.kind](it, y, L.dir));
+      else if(L.type === 'pond') L.items.forEach(it => (L.kind === 'lily' ? drawLily : drawRaft)(it, y));
     }
     // garden plants in a second pass so varied tree tops aren't clipped by the next lane,
     // but still sit under the cat and under any hazards drawn with their own lanes.
     function drawGardenItem(b, y){
-      const s = b.scale || 1, bx = b.col*CW + CW/2, plantY = y + RH - 4;
+      const s = (b.scale || 1) * SC, bx = b.col*CW + CW/2, plantY = y + RH - 4;
       // clip mostly to this column plus a little side room, and allow a short peek upward
       g.save();
       g.beginPath();
-      g.rect(b.col*CW - 4, y - RH*0.35, CW + 8, RH + RH*0.35);
+      g.rect(b.col*CW - 6, y - RH*0.3, CW + 12, RH + RH*0.3);
       g.clip();
       if(b.kind === 'topiary'){
         g.fillStyle = '#7a5a14'; g.fillRect(bx-6*s, plantY-8*s, 12*s, 8*s);
